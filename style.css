@@ -87,3 +87,18 @@ footer { margin-top: 32px; }
   main { max-width: 820px; }
   .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
+
+/* Data notes and upload box */
+#chart-notes { margin-top: 12px; }
+.stats > .linked { position: relative; }
+.linked a { color: var(--accent); }
+.linked a::after { content: ""; position: absolute; inset: 0; }
+.notes { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.notes li { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.notes p { margin: 4px 0 0; }
+.upload { margin-top: 32px; border-top: 1px solid var(--line); padding-top: 12px; }
+.upload summary { cursor: pointer; color: var(--accent); font-weight: 600; padding: 8px 0; }
+.upload label { display: block; margin: 12px 0 4px; font-weight: 600; font-size: .875rem; }
+.upload input, .upload textarea { width: 100%; font-size: 16px; }
+.buttons { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.buttons button { font: inherit; padding: 8px 14px; min-height: 44px; }

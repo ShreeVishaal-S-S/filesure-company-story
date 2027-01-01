@@ -86,7 +86,7 @@
       const unit = typeof f.unit === "string" ? f.unit.toLowerCase() : "";
       const factor = Object.prototype.hasOwnProperty.call(TO_LAKHS, unit) ? TO_LAKHS[unit] : null;
       if (factor === null) note("bad-unit", `${f.id} has a missing or unknown money unit, so its figures were left out.`, [f.id]);
-      const convert = v => (factor !== null && isNumber(v) ? round(v * factor) : null);
+      const convert = v => (factor !== null && isNumber(v) && Math.abs(v * factor) < 1e12 ? round(v * factor) : null);
       const record = { id: f.id, filed: f.date, unit, revenue: convert(f.revenue), profit: convert(f.profit) };
       if (factor !== null && (record.revenue === null || record.profit === null))
         note("missing-figure", `${f.id} is missing revenue or profit.`, [f.id]);

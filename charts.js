@@ -27,7 +27,7 @@
     const unit = crore ? "crore" : "lakh";
     const show = v => (v < 0 ? "−" : "") +
       (Math.abs(v) / (crore ? 100 : 1)).toLocaleString("en-IN", { maximumFractionDigits: crore ? 2 : 1 });
-    heading.textContent = `${title} (₹ ${unit})`;
+    heading.textContent = `${title} (in ₹ ${unit})`;
 
     const slot = Math.max(36, 340 / years.length);
     const width = slot * years.length;
@@ -73,22 +73,29 @@
     scroll.className = "scroll";
     scroll.append(chart);
 
-    const notes = [];
-    years.forEach(item => {
-      if (item.accounts && item.accounts.flags.includes("unit-corrected"))
-        notes.push(`* ${item.label}: likely unit typo. Filed as lakhs, interpreted as crores.`);
-    });
-    const missing = years.filter((item, i) => values[i] === null).map(item => item.label);
-    if (missing.length) notes.push(`Dashed slot: no figure for ${missing.join(", ")}.`);
-    years.filter(item => item.partYear).forEach(item => notes.push(`† ${item.label}: part year.`));
-
-    figure.replaceChildren(heading, scroll, ...notes.map(text => {
-      const p = document.createElement("p");
-      p.className = text.startsWith("*") ? "badge" : "small";
-      p.textContent = text;
-      return p;
-    }));
+    figure.replaceChildren(heading, scroll);
   }
 
-  root.Charts = { draw };
+  // One shared explanation for both charts.
+  function notes(box, years) {
+    const lines = [];
+    const add = (text, className) => {
+      const p = document.createElement("p");
+      p.className = className;
+      p.textContent = text;
+      lines.push(p);
+    };
+    const labels = test => years.filter(test).map(item => item.label).join(", ");
+
+    const corrected = labels(y => y.accounts && y.accounts.flags.includes("unit-corrected"));
+    if (corrected) add(`* ${corrected}: likely unit typo. Filed as lakhs, interpreted as crores.`, "badge");
+    const missing = labels(y => !y.accounts || y.accounts.revenue === null || y.accounts.profit === null);
+    if (missing) add(`Dashed slot: figure not available (${missing}).`, "small");
+    const part = labels(y => y.partYear);
+    if (part) add(`† ${part}: part year.`, "small");
+    add("Each chart has its own unit and scale, shown in its title.", "small");
+    box.replaceChildren(...lines);
+  }
+
+  root.Charts = { draw, notes };
 })(window);
