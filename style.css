@@ -1,0 +1,70 @@
+:root {
+  --ink: #17212b;
+  --muted: #56636f;
+  --line: #dde3e8;
+  --paper: #f6f7f9;
+  --card: #fff;
+  --accent: #1d5c8f;
+  --good: #17693f;
+  --bad: #a32d2d;
+  --warn-bg: #fff4d6;
+  --warn-ink: #6b4700;
+}
+
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  overflow-wrap: anywhere;
+}
+
+/* Phone first: one column */
+main { max-width: 720px; margin: 0 auto; padding: 24px 16px 48px; }
+h1 { font-size: 1.6rem; line-height: 1.25; margin: 4px 0 8px; }
+h2 { font-size: 1.2rem; margin: 32px 0 12px; }
+h3 { font-size: 1.05rem; margin: 0; }
+p { margin: 0 0 8px; }
+.eyebrow { color: var(--accent); font-weight: 600; font-size: .875rem; margin: 0; }
+.coverage, .hint, footer, .small { color: var(--muted); font-size: .875rem; }
+
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 16px 0 0; }
+.stats > div { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 12px; }
+.stats > div:last-child { grid-column: 1 / -1; }
+dt { color: var(--muted); font-size: .8rem; }
+dd { margin: 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+
+.years { list-style: none; margin: 0; padding: 0; display: grid; gap: 12px; }
+.year { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+.year.missing { border: 2px dashed #a9b4be; background: transparent; }
+
+.figures { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 12px 0; }
+.good { color: var(--good); }
+.bad { color: var(--bad); }
+
+.badge {
+  background: var(--warn-bg);
+  color: var(--warn-ink);
+  border-radius: 8px;
+  padding: 8px 10px;
+  margin: 8px 0;
+  font-size: .875rem;
+}
+
+.events { margin: 12px 0 8px; padding: 12px 0 0 18px; border-top: 1px solid var(--line); }
+.events li { margin-bottom: 6px; }
+
+footer { margin-top: 32px; }
+#status { color: var(--muted); }
+#status.error { color: var(--bad); font-weight: 600; }
+
+@media (min-width: 700px) {
+  main { padding-top: 48px; }
+  h1 { font-size: 2.1rem; }
+  .stats { grid-template-columns: repeat(3, 1fr); }
+  .stats > div:last-child { grid-column: auto; }
+  .year { padding: 20px 24px; }
+}

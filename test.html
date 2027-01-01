@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Step 1 data test</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 16px; }
+    textarea { width: 100%; height: 120px; box-sizing: border-box; }
+    pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  </style>
+</head>
+<body>
+  <h1>Step 1: data test</h1>
+  <p>Choose filings.json, or paste text and press Check.</p>
+  <input type="file" id="file" accept=".json,application/json">
+  <p><textarea id="text" aria-label="Paste JSON here"></textarea></p>
+  <button id="check">Check pasted text</button>
+  <pre id="out"></pre>
+
+  <script src="data.js"></script>
+  <script>
+    const out = document.getElementById("out");
+
+    function show(text) {
+      const r = Filings.load(text);
+      if (!r.ok) { out.textContent = "ERROR: " + r.error; return; }
+      const rows = r.years.map(y => {
+        const a = y.accounts;
+        const figures = a ? `revenue ${a.revenue}  profit ${a.profit}  ${a.flags.join(", ")}` : "accounts not found";
+        return `${y.label}  ${figures}`;
+      });
+      const notes = r.notes.map(n => `- [${n.type}] ${n.message}`);
+      out.textContent = [r.company, "", "YEARS (in lakhs)", ...rows, "", "NOTES", ...notes,
+        "", "FULL RESULT", JSON.stringify(r.years, null, 2)].join("\n");
+    }
+
+    document.getElementById("file").addEventListener("change", e => {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 2000000) { out.textContent = "ERROR: The file is too large (limit is about 2 MB)."; return; }
+      file.text().then(show, () => { out.textContent = "ERROR: Could not read the file."; });
+      e.target.value = "";
+    });
+    document.getElementById("check").addEventListener("click", () => show(document.getElementById("text").value));
+  </script>
+</body>
+</html>

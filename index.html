@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>A company's story</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <p id="status" role="status">Loading filings…</p>
+
+    <div id="page" hidden>
+      <header>
+        <p class="eyebrow">Company story</p>
+        <h1 id="company"></h1>
+        <p id="coverage" class="coverage"></p>
+      </header>
+
+      <section aria-labelledby="summary-title">
+        <h2 id="summary-title">The story in one minute</h2>
+        <div id="summary"></div>
+        <dl id="stats" class="stats"></dl>
+      </section>
+
+      <section aria-labelledby="years-title">
+        <h2 id="years-title">Year by year</h2>
+        <p class="hint">A financial year runs from April to March.</p>
+        <ol id="years" class="years"></ol>
+      </section>
+
+      <footer id="disclaimer"></footer>
+    </div>
+  </main>
+
+  <noscript>This page needs JavaScript to show the filings.</noscript>
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
