@@ -68,3 +68,22 @@ footer { margin-top: 32px; }
   .stats > div:last-child { grid-column: auto; }
   .year { padding: 20px 24px; }
 }
+
+/* Charts: stacked on phones, side by side from 700px */
+.charts { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.charts figure { margin: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; }
+.scroll { overflow-x: auto; }
+.charts svg { display: block; width: 100%; height: auto; margin: 8px 0; }
+.charts text { font-size: 11px; fill: var(--ink); }
+.charts .year-label, .charts .gap-text { fill: var(--muted); font-size: 10px; }
+.bar.revenue { fill: var(--accent); }
+.bar.profit { fill: var(--good); }
+.bar.loss { fill: var(--bad); }
+.bar.corrected { stroke: #b57a00; stroke-width: 3; stroke-dasharray: 5 2; }
+.gap { fill: none; stroke: #8a97a3; stroke-dasharray: 4 3; }
+.axis { stroke: var(--muted); stroke-width: 1; }
+
+@media (min-width: 700px) {
+  main { max-width: 820px; }
+  .charts { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}

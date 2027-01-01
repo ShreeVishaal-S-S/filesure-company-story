@@ -26,6 +26,35 @@
   const list = items => items.length < 2 ? items.join("") : `${items.slice(0, -1).join(", ")} and ${items[items.length - 1]}`;
 
   // ---------- summary ----------
+  const month = iso => date(iso).replace(/^\d+ /, "");
+
+  function peopleAndLoans(events) {
+    const out = [];
+    const of = form => events.filter(e => e.form === form);
+
+    const loans = of("Loan registered"), repaid = of("Loan repaid");
+    if (loans.length === 1) {
+      const loan = loans[0];
+      const amount = rupees(loan.amount);
+      const back = repaid.find(r => r.lender === loan.lender && r.amount === loan.amount);
+      let text = `A${amount ? ` ${amount}` : ""} loan was registered${loan.date ? ` in ${month(loan.date)}` : ""}`;
+      if (!back) text += "; no repayment filing was found.";
+      else if (back.dateUncertain) text += `. It is filed as repaid, but that date (${date(back.date)}) is uncertain.`;
+      else text += ` and filed as repaid${back.date ? ` in ${month(back.date)}` : ""}.`;
+      out.push(text);
+    } else if (loans.length) {
+      out.push(`${loans.length} loans were registered and ${repaid.length} repayments filed.`);
+    }
+
+    const left = of("Director left"), joined = of("Director joined");
+    if (left.length === 1 && joined.length === 1 && left[0].date && left[0].date === joined[0].date && left[0].name && joined[0].name) {
+      out.push(`In ${month(left[0].date)}, ${joined[0].name} replaced ${left[0].name} as director.`);
+    } else if (left.length || joined.length) {
+      out.push(`Director changes: ${joined.length} joined and ${left.length} left.`);
+    }
+    return out.join(" ");
+  }
+
   function renderSummary(result) {
     const withAccounts = result.years.filter(y => y.accounts);
     const first = withAccounts.find(y => y.accounts.revenue !== null);
@@ -49,7 +78,8 @@
     else if (withAccounts.some(y => y.accounts.profit !== null)) sentences.push("None of the filed profit figures shows a loss.");
 
     if (!sentences.length) sentences.push("There are not enough figures in this file to summarise.");
-    $("summary").replaceChildren(el("p", sentences.join(" ")));
+    const people = peopleAndLoans(result.years.flatMap(y => y.events));
+    $("summary").replaceChildren(el("p", sentences.join(" ")), ...(people ? [el("p", people)] : []));
 
     const stat = (label, value) => {
       const box = el("div");
@@ -166,6 +196,8 @@
     const coverage = result.notes.find(n => n.type === "coverage" || n.type === "no-accounts");
     $("coverage").textContent = coverage ? coverage.message : "";
     renderSummary(result);
+    Charts.draw($("revenue-chart"), result.years, "revenue", "Revenue");
+    Charts.draw($("profit-chart"), result.years, "profit", "Profit and loss");
     $("years").replaceChildren(...result.years.map((y, i) => renderYear(y, result.years[i - 1], result.notes)));
     $("disclaimer").textContent = result.disclaimer;
 
